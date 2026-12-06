@@ -15,6 +15,7 @@ import net.minecraft.entity.Entity;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.util.Hand;
 import net.minecraft.util.math.Box;
+import net.minecraft.util.math.Vec3d;
 import net.wurstclient.Category;
 import net.wurstclient.events.HandleInputListener;
 import net.wurstclient.events.MouseUpdateListener;
@@ -25,6 +26,8 @@ import net.wurstclient.hack.Hack;
 import net.wurstclient.settings.AimAtSetting;
 import net.wurstclient.settings.AttackPrioritySetting;
 import net.wurstclient.settings.AttackPrioritySetting.AttackPriority;
+import net.wurstclient.settings.AttackRangeModeSetting;
+import net.wurstclient.settings.AttackSpeedRandomizationSetting;
 import net.wurstclient.settings.AttackSpeedSliderSetting;
 import net.wurstclient.settings.CheckboxSetting;
 import net.wurstclient.settings.FovSliderSetting;
@@ -32,6 +35,7 @@ import net.wurstclient.settings.SliderSetting;
 import net.wurstclient.settings.SliderSetting.ValueDisplay;
 import net.wurstclient.settings.SwingHandSetting;
 import net.wurstclient.settings.SwingHandSetting.SwingHand;
+import net.wurstclient.settings.WaitForRotPacketSetting;
 import net.wurstclient.settings.filterlists.EntityFilterList;
 import net.wurstclient.settings.filters.*;
 import net.wurstclient.util.BlockUtils;
@@ -53,16 +57,17 @@ public final class KillauraLegitHack extends Hack implements UpdateListener,
 	private final SliderSetting range =
 		new SliderSetting("攻击范围", 4.25, 1, 4.25, 0.05, ValueDisplay.DECIMAL);
 	
+	// 范围模式：按碰撞箱还是按射线命中点计算攻击距离
+	private final AttackRangeModeSetting rangeMode =
+		new AttackRangeModeSetting();
+	
 	// 攻击速度：控制攻击频率（贴合原版冷却）
 	private final AttackSpeedSliderSetting speed =
 		new AttackSpeedSliderSetting();
 	
 	// 速度随机化：通过随机攻击间隔规避反作弊检测
-	private final SliderSetting speedRandMS = new SliderSetting("攻击间隔随机化",
-		"通过随机调整攻击间隔帮助规避反作弊插件检测。\n\n" + "推荐为Vulcan反作弊设置±100ms。\n\n"
-			+ "NoCheat+、AAC、Grim、Verus、Spartan反作弊及原版服务器设置0（关闭）即可。",
-		100, 0, 1000, 50, ValueDisplay.INTEGER.withPrefix("±").withSuffix("ms")
-			.withLabel(0, "关闭"));
+	private final AttackSpeedRandomizationSetting speedRandMS =
+		new AttackSpeedRandomizationSetting();
 	
 	// 转头速度：控制自动转向目标的速度（度/秒）
 	private final SliderSetting rotationSpeed = new SliderSetting("转头速度", 600,
@@ -91,6 +96,10 @@ public final class KillauraLegitHack extends Hack implements UpdateListener,
 	private final SwingHandSetting swingHand =
 		SwingHandSetting.withoutOffOption(
 			SwingHandSetting.genericCombatDescription(this), SwingHand.CLIENT);
+	
+	// 等待旋转数据包：使用服务端已收到的视角判断是否对准目标
+	private final WaitForRotPacketSetting waitForRotPacket =
+		new WaitForRotPacketSetting();
 	
 	// 伤害指示器：在目标实体上渲染与剩余血量成反比的彩色方框
 	private final CheckboxSetting damageIndicator = new CheckboxSetting("伤害指示器",
@@ -140,6 +149,7 @@ public final class KillauraLegitHack extends Hack implements UpdateListener,
 		setCategory(Category.COMBAT); // 归类到“战斗”类别
 		
 		addSetting(range); // 添加攻击范围设置
+		addSetting(rangeMode); // 添加范围模式设置
 		addSetting(speed); // 添加攻击速度设置
 		addSetting(speedRandMS); // 添加攻击间隔随机化设置
 		addSetting(rotationSpeed); // 添加转头速度设置
@@ -148,6 +158,7 @@ public final class KillauraLegitHack extends Hack implements UpdateListener,
 		addSetting(aimAt);
 		addSetting(ignoreMouseInput);
 		addSetting(swingHand); // 添加挥动手臂样式设置
+		addSetting(waitForRotPacket); // 添加等待旋转数据包设置
 		addSetting(damageIndicator); // 添加伤害指示器设置
 		
 		// 批量添加实体过滤列表中的所有设置项
@@ -247,9 +258,13 @@ public final class KillauraLegitHack extends Hack implements UpdateListener,
 		if(target == null || MC.player.isUsingItem())
 			return;
 		
-		// 未对准目标时跳过
-		if(!RotationUtils.isFacingBoxServerSide(target.getBoundingBox(),
-			range.getValue()))
+		// 未对准目标或超出攻击范围时跳过
+		Vec3d hitPoint = RotationUtils.raycastBox(
+			waitForRotPacket.getRotation(), target.getBoundingBox());
+		if(hitPoint == null)
+			return;
+		
+		if(rangeMode.getDistanceSq(target, hitPoint) > range.getValueSq())
 			return;
 		
 		// 执行攻击

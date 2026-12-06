@@ -7,6 +7,8 @@
  */
 package net.wurstclient.settings;
 
+import java.util.Locale;
+
 import net.wurstclient.util.text.WText;
 
 public final class InteractFromSetting
@@ -44,8 +46,8 @@ public final class InteractFromSetting
 		InteractFrom(String name)
 		{
 			this.name = name;
-			description =
-				WText.translated(TRANSLATION_KEY_PREFIX + name().toLowerCase());
+			description = WText.translated(
+				TRANSLATION_KEY_PREFIX + name().toLowerCase(Locale.ROOT));
 		}
 		
 		@Override

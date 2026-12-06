@@ -8,6 +8,7 @@
 package net.wurstclient.settings;
 
 import java.util.Comparator;
+import java.util.Locale;
 import java.util.function.Function;
 
 import net.minecraft.entity.Entity;
@@ -105,8 +106,8 @@ public final class AttackPrioritySetting
 		private AttackPriority(String name)
 		{
 			this.name = name;
-			description =
-				WText.translated(TRANSLATION_KEY_PREFIX + name().toLowerCase());
+			description = WText.translated(
+				TRANSLATION_KEY_PREFIX + name().toLowerCase(Locale.ROOT));
 		}
 		
 		public Comparator<Entity> getComparator(

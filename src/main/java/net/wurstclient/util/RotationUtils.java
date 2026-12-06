@@ -78,13 +78,18 @@ public enum RotationUtils
 		return getLastReportedRotation().getAngleTo(needed);
 	}
 	
+	public static Rotation getClientRotation()
+	{
+		ClientPlayerEntity player = MC.player;
+		return new Rotation(player.getYaw(), player.getPitch());
+	}
+	
 	public static Rotation getLastReportedRotation()
 	{
 		ClientPlayerEntity player = MC.player;
 		
 		// lastYaw/Pitch do not get updated when the player is in a vehicle
-		return player.hasVehicle()
-			? new Rotation(player.getYaw(), player.getPitch())
+		return player.hasVehicle() ? getClientRotation()
 			: new Rotation(player.lastYaw, player.lastPitch);
 	}
 	
@@ -96,15 +101,23 @@ public enum RotationUtils
 	}
 	
 	/**
-	 * Returns true if the player is facing anywhere within the given box
-	 * and is no further away than the given range.
+	 * Casts a ray from the player's eye position along the given rotation and
+	 * returns the point where it first intersects the given box, the player's
+	 * eye position if it is inside the box, or <code>null</code> if the ray
+	 * misses.
 	 */
-	public static boolean isFacingBoxServerSide(Box box, double range)
+	public static Vec3d raycastBox(Rotation rotation, Box box)
 	{
 		Vec3d start = MC.player.getEyePos();
-		Vec3d end =
-			start.add(getLastReportedRotation().toLookVec().multiply(range));
-		return box.contains(start) || box.raycast(start, end).isPresent();
+		if(box.contains(start))
+			return start;
+		
+		Vec3d center = box.getCenter();
+		Vec3d maxCorner = new Vec3d(box.maxX, box.maxY, box.maxZ);
+		double maxDist =
+			start.distanceTo(center) + center.distanceTo(maxCorner) + 1;
+		Vec3d end = start.add(rotation.toLookVec().multiply(maxDist));
+		return box.raycast(start, end).orElse(null);
 	}
 	
 	/**

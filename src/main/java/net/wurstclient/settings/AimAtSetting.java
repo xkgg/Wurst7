@@ -7,6 +7,7 @@
  */
 package net.wurstclient.settings;
 
+import java.util.Locale;
 import java.util.function.Function;
 
 import net.minecraft.entity.Entity;
@@ -128,8 +129,8 @@ public final class AimAtSetting extends EnumSetting<AimAtSetting.AimAt>
 		private AimAt(String name, Function<Entity, Vec3d> aimFunction)
 		{
 			this.name = name;
-			description =
-				WText.translated(TRANSLATION_KEY_PREFIX + name().toLowerCase());
+			description = WText.translated(
+				TRANSLATION_KEY_PREFIX + name().toLowerCase(Locale.ROOT));
 			this.aimFunction = aimFunction;
 		}
 		

@@ -64,7 +64,7 @@ public final class ProtectHack extends Hack
 	// 实体过滤列表：筛选需攻击/忽略的实体（战斗通用过滤规则）
 	private final EntityFilterList entityFilters =
 		new EntityFilterList(FilterPlayersSetting.genericCombat(false), // 玩家过滤
-			FilterCreativeSetting.genericCombat(false), // 创造模式玩家过滤
+			FilterCreativeSetting.genericCombat(true), // 创造模式玩家过滤
 			FilterSleepingSetting.genericCombat(false), // 睡眠玩家过滤
 			FilterFlyingSetting.genericCombat(0), // 飞行实体过滤
 			FilterHostileSetting.genericCombat(false), // 敌对生物过滤

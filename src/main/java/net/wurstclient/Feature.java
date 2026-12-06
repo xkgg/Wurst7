@@ -10,6 +10,7 @@ package net.wurstclient;
 import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 
@@ -72,7 +73,7 @@ public abstract class Feature
 	
 	protected final void addSetting(Setting setting)
 	{
-		String key = setting.getName().toLowerCase();
+		String key = setting.getName().toLowerCase(Locale.ROOT);
 		
 		if(settings.containsKey(key))
 			throw new IllegalArgumentException(

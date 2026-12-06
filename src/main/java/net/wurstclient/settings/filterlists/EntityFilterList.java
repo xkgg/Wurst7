@@ -81,7 +81,7 @@ public class EntityFilterList
 	{
 		return new ArrayList<>(
 			Arrays.asList(FilterPlayersSetting.genericCombat(false),
-				FilterCreativeSetting.genericCombat(false),
+				FilterCreativeSetting.genericCombat(true),
 				FilterSleepingSetting.genericCombat(false),
 				FilterFlyingSetting.genericCombat(0),
 				FilterHostileSetting.genericCombat(false),

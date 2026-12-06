@@ -14,6 +14,7 @@ import java.util.stream.StreamSupport;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.LivingEntity;
+import net.minecraft.entity.boss.dragon.EnderDragonPart;
 import net.minecraft.entity.decoration.InteractionEntity;
 import net.minecraft.entity.decoration.EndCrystalEntity;
 import net.minecraft.entity.passive.AnimalEntity;
@@ -64,7 +65,8 @@ public enum EntityUtils
 	public static final Predicate<Entity> IS_ATTACKABLE_MELEE = e -> e != null
 		&& !e.isRemoved()
 		&& (e instanceof LivingEntity && ((LivingEntity)e).getHealth() > 0
-			|| e instanceof EndCrystalEntity || e instanceof ShulkerBulletEntity
+			|| e instanceof EndCrystalEntity || e instanceof EnderDragonPart
+			|| e instanceof ShulkerBulletEntity
 			|| e instanceof AbstractFireballEntity
 			|| e instanceof InteractionEntity)
 		&& e != MC.player && !(e instanceof FakePlayerEntity)

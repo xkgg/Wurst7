@@ -7,6 +7,8 @@
  */
 package net.wurstclient.hacks.freecam;
 
+import java.util.Locale;
+
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.entity.Entity;
@@ -81,8 +83,8 @@ public final class FreecamInitialPosSetting
 		private InitialPosition(String name)
 		{
 			this.name = name;
-			description =
-				WText.translated(TRANSLATION_KEY_PREFIX + name().toLowerCase());
+			description = WText.translated(
+				TRANSLATION_KEY_PREFIX + name().toLowerCase(Locale.ROOT));
 		}
 		
 		public abstract Vec3d getOffset(Entity cameraEntity);

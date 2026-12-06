@@ -7,6 +7,8 @@
  */
 package net.wurstclient.settings;
 
+import java.util.Locale;
+
 import net.wurstclient.util.text.WText;
 
 public final class TakeItemsFromSetting
@@ -76,8 +78,8 @@ public final class TakeItemsFromSetting
 		{
 			this.name = name;
 			this.maxInvSlot = maxInvSlot;
-			description =
-				WText.translated(TRANSLATION_KEY_PREFIX + name().toLowerCase());
+			description = WText.translated(
+				TRANSLATION_KEY_PREFIX + name().toLowerCase(Locale.ROOT));
 		}
 		
 		public int getMaxInvSlot()

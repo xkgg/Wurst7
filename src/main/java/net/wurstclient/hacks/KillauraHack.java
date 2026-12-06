@@ -25,6 +25,7 @@ import net.wurstclient.settings.AimAtSetting;
 import net.wurstclient.settings.AimAtSetting.AimAt;
 import net.wurstclient.settings.AttackPrioritySetting;
 import net.wurstclient.settings.AttackPrioritySetting.AttackPriority;
+import net.wurstclient.settings.AttackSpeedRandomizationSetting;
 import net.wurstclient.settings.AttackSpeedSliderSetting;
 import net.wurstclient.settings.CheckboxSetting;
 import net.wurstclient.settings.FovSliderSetting;
@@ -50,12 +51,8 @@ public final class KillauraHack extends Hack implements UpdateListener,
 	private final AttackSpeedSliderSetting speed =
 		new AttackSpeedSliderSetting();
 	
-	private final SliderSetting speedRandMS = new SliderSetting("速度随机化",
-		"通过改变攻击之间的延迟来帮助您绕过反作弊插件。\n\n" + "\u00b1100ms 推荐用于 Vulcan。\n\n"
-			+ "0 (关闭) 适用于NoCheat+, AAC, Grim, Verus, Spartan, 和"
-			+ "  vanilla 服务器。",
-		100, 0, 1000, 50, ValueDisplay.INTEGER.withPrefix("\u00b1")
-			.withSuffix("ms").withLabel(0, "关闭"));
+	private final AttackSpeedRandomizationSetting speedRandMS =
+		new AttackSpeedRandomizationSetting();
 	
 	private final AttackPrioritySetting priority =
 		AttackPrioritySetting.withoutAngleDistOption("优先权",

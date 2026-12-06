@@ -28,6 +28,8 @@ import net.wurstclient.settings.CheckboxSetting;
 import net.wurstclient.settings.EnumSetting;
 import net.wurstclient.settings.SliderSetting;
 import net.wurstclient.settings.SliderSetting.ValueDisplay;
+import net.wurstclient.settings.filterlists.AutoSwordFilterList;
+import net.wurstclient.settings.filterlists.EntityFilterList;
 import net.wurstclient.util.EntityUtils;
 import net.wurstclient.util.ItemUtils;
 
@@ -44,6 +46,8 @@ public final class AutoSwordHack extends Hack implements UpdateListener
 		"自动剑从武器切换回之前选择的物品栏的时间。\n\n" + "仅在\u00a7l切换回\u00a7r被选中时生效。", 10, 1, 200,
 		1, ValueDisplay.INTEGER.withSuffix(" 刻").withLabel(1, "1 刻"));
 	
+	private final EntityFilterList entityFilters = AutoSwordFilterList.create();
+	
 	private int oldSlot;
 	private int timer;
 	
@@ -55,6 +59,7 @@ public final class AutoSwordHack extends Hack implements UpdateListener
 		addSetting(priority);
 		addSetting(switchBack);
 		addSetting(releaseTime);
+		entityFilters.forEach(this::addSetting);
 	}
 	
 	@Override
@@ -79,7 +84,8 @@ public final class AutoSwordHack extends Hack implements UpdateListener
 			Entity entity = entityHitResult.getEntity();
 			
 			if(entity instanceof LivingEntity
-				&& EntityUtils.IS_ATTACKABLE_MELEE.test(entity))
+				&& EntityUtils.IS_ATTACKABLE_MELEE.test(entity)
+				&& entityFilters.testOne(entity))
 				setSlot(entity);
 		}
 		
