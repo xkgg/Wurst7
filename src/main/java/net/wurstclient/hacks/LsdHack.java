@@ -7,8 +7,6 @@
  */
 package net.wurstclient.hacks;
 
-import net.minecraft.entity.player.PlayerEntity;
-import net.minecraft.util.Identifier;
 import net.wurstclient.Category;
 import net.wurstclient.SearchTags;
 import net.wurstclient.hack.DontSaveState;
@@ -22,30 +20,5 @@ public final class LsdHack extends Hack
 	{
 		super("迷幻");
 		setCategory(Category.FUN);
-	}
-	
-	@Override
-	protected void onEnable()
-	{
-		WURST.getHax().remoteViewHack.setEnabled(false);
-		
-		if(!(MC.getCameraEntity() instanceof PlayerEntity))
-		{
-			setEnabled(false);
-			return;
-		}
-		
-		if(MC.gameRenderer.getPostProcessor() != null)
-			MC.gameRenderer.disablePostProcessor();
-		
-		MC.gameRenderer
-			.loadPostProcessor(new Identifier("shaders/post/wobble.json"));
-	}
-	
-	@Override
-	protected void onDisable()
-	{
-		if(MC.gameRenderer.getPostProcessor() != null)
-			MC.gameRenderer.disablePostProcessor();
 	}
 }

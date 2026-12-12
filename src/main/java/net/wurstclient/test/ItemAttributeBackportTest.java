@@ -22,6 +22,7 @@ import net.minecraft.item.Items;
 import net.minecraft.nbt.NbtList;
 import net.wurstclient.WurstClient;
 import net.wurstclient.settings.EnumSetting;
+import net.wurstclient.settings.SliderSetting;
 import net.wurstclient.util.ItemUtils;
 
 public enum ItemAttributeBackportTest
@@ -153,6 +154,10 @@ public enum ItemAttributeBackportTest
 			int originalSlot = inventory.selectedSlot;
 			var priority = (EnumSetting<?>)hack.getSettings().get("优先级");
 			String originalPriority = priority.getSelected().toString();
+			var preferredType = (EnumSetting<?>)hack.getSettings().get("偏好类型");
+			String originalType = preferredType.getSelected().toString();
+			var maxDpsLoss = (SliderSetting)hack.getSettings().get("最大 dps 损失");
+			double originalLoss = maxDpsLoss.getValue();
 			boolean enabled = hack.isEnabled();
 			hack.setEnabled(false);
 			try
@@ -202,6 +207,27 @@ public enum ItemAttributeBackportTest
 				assertTrue(inventory.selectedSlot == 1,
 					"AutoSword ignored Sharpness damage");
 				
+				priority.setSelected("每秒伤害 (DPS)");
+				preferredType.setSelected("任意");
+				inventory.setStack(1, smite);
+				hack.setSlot(EntityType.ZOMBIE.create(mc.world));
+				assertTrue(inventory.selectedSlot == 1,
+					"DPS mode ignored Smite against an undead target");
+				hack.setSlot(cow);
+				assertTrue(inventory.selectedSlot == 0,
+					"DPS mode added Smite damage against a normal target");
+				
+				inventory.setStack(1, new ItemStack(Items.DIAMOND_AXE));
+				preferredType.setSelected("斧");
+				maxDpsLoss.setValue(0.1);
+				hack.setSlot(cow);
+				assertTrue(inventory.selectedSlot == 0,
+					"DPS mode accepted a weapon beyond the allowed loss");
+				maxDpsLoss.setValue(0.25);
+				hack.setSlot(cow);
+				assertTrue(inventory.selectedSlot == 1,
+					"DPS mode ignored a preferred weapon within the limit");
+				
 				for(int slot = 0; slot < 9; slot++)
 					inventory.setStack(slot, ItemStack.EMPTY);
 				ItemUtils.addEnchantment(custom, Enchantments.SHARPNESS, 32767);
@@ -216,6 +242,8 @@ public enum ItemAttributeBackportTest
 			{
 				hack.setEnabled(false);
 				priority.setSelected(originalPriority);
+				preferredType.setSelected(originalType);
+				maxDpsLoss.setValue(originalLoss);
 				for(int slot = 0; slot < 9; slot++)
 					inventory.setStack(slot, original.get(slot));
 				inventory.selectedSlot = originalSlot;

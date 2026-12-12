@@ -46,6 +46,7 @@
     "LightmapTextureManagerMixin",
     "LivingEntityMixin",
     "LivingEntityRendererMixin",
+    "lsd.GameRendererMixin",
     "MinecraftClientMixin",
     "MobEntityRendererMixin",
     "MouseMixin",

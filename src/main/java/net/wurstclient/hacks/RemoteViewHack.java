@@ -100,7 +100,6 @@ public final class RemoteViewHack extends Hack implements UpdateListener
 		}
 		
 		WURST.getHax().freecamHack.setEnabled(false);
-		WURST.getHax().lsdHack.setEnabled(false);
 		MC.setCameraEntity(entity);
 		ChatUtils.message("当前视角已切换至：" + entity.getName().getString() + "。");
 		EVENTS.add(UpdateListener.class, this);

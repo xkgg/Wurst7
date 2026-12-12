@@ -12,6 +12,7 @@ import static net.wurstclient.test.WurstClientTestHelper.*;
 import java.nio.file.Path;
 import java.time.Duration;
 
+import net.minecraft.entity.EntityType;
 import net.minecraft.util.Hand;
 import net.wurstclient.WurstClient;
 import net.wurstclient.settings.CheckboxSetting;
@@ -59,27 +60,44 @@ public enum RenderingRegressionTest
 	public static void testLsd()
 	{
 		var hack = WurstClient.INSTANCE.getHax().lsdHack;
+		var camera = submitAndGet(mc -> mc.getCameraEntity());
 		boolean hudHidden = submitAndGet(mc -> mc.options.hudHidden);
 		submitAndWait(mc -> mc.options.hudHidden = true);
 		try
 		{
 			Path off = takeScreenshotPath("lsd_off", Duration.ofMillis(100));
 			submitAndWait(mc -> hack.setEnabled(true));
-			waitUntil("LSD shader active",
-				mc -> mc.gameRenderer.getPostProcessor() != null);
 			waitForWorldTicks(5);
 			Path on = takeScreenshotPath("lsd_on", Duration.ofMillis(100));
 			assertTrue(imageDifference(off, on) > 0.5,
 				"LSD did not alter the scene");
+			
+			var vanillaEffect = submitAndGet(mc -> {
+				var enderman = EntityType.ENDERMAN.create(mc.world);
+				enderman.refreshPositionAndAngles(camera.getX(), camera.getY(),
+					camera.getZ(), camera.getYaw(), camera.getPitch());
+				mc.setCameraEntity(enderman);
+				return mc.gameRenderer.getPostProcessor();
+			});
+			assertTrue(vanillaEffect != null, "Enderman shader did not load");
+			Path stacked =
+				takeScreenshotPath("lsd_stacked", Duration.ofMillis(100));
+			submitAndWait(mc -> hack.setEnabled(false));
+			Path vanilla =
+				takeScreenshotPath("lsd_vanilla", Duration.ofMillis(100));
+			assertTrue(imageDifference(vanilla, stacked) > 0.5,
+				"LSD did not render after switching camera entity");
+			assertTrue(
+				submitAndGet(
+					mc -> mc.gameRenderer.getPostProcessor() == vanillaEffect),
+				"Disabling LSD removed the vanilla shader");
 		}finally
 		{
 			submitAndWait(mc -> {
 				hack.setEnabled(false);
+				mc.setCameraEntity(camera);
 				mc.options.hudHidden = hudHidden;
 			});
-			assertTrue(
-				submitAndGet(mc -> mc.gameRenderer.getPostProcessor() == null),
-				"LSD shader remained enabled");
 		}
 	}
 	

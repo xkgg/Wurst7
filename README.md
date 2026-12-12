@@ -20,10 +20,11 @@
 
 ## Minecraft 1.20.1 Backport
 
-This fork backports Wurst **7.57** from the official `1.21.11` branch while
+This fork backports Wurst **7.58** from the official `1.21.11` branch while
 keeping **Minecraft 1.20.1**, Java 17 compatibility, and the existing Chinese
-customizations. The upstream revision, ported fixes, and verification results
-are listed in the [backport changelog](docs/更新记录-2026-12-06.md) and the
+customizations. The current upstream baseline is `6d534ec36`. Earlier ported
+fixes and verification results are listed in the
+[backport changelog](docs/更新记录-2026-12-06.md) and the
 [v7.58 sync changelog](docs/更新记录-2026-12-06-同步v7.58.md).
 
 ## Installation
