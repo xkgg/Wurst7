@@ -22,18 +22,17 @@ import net.wurstclient.settings.TextFieldSetting;
 public final class ModelSettings
 {
 	public static final String DEFAULT_CHAT_ENDPOINT =
-		"https://claude.uy/v1/chat/completions";
+		"https://api.openai.com/v1/chat/completions";
 	public static final String DEFAULT_LEGACY_ENDPOINT =
 		"https://api.openai.com/v1/completions";
 	
 	public final EnumSetting<OpenAiModel> openAiModel =
 		new EnumSetting<>("OpenAI模型", "用于OpenAI API调用的模型。",
-			OpenAiModel.values(), OpenAiModel.GPT_6_2_SOL);
+			OpenAiModel.values(), OpenAiModel.GPT_6_3_ASTRA);
 	
 	public enum OpenAiModel
 	{
 		GPT_6_3_ASTRA("gpt-6.3-astra", true, true),
-		GPT_6_2_SOL("gpt-6.2-sol", true, true),
 		GPT_6_1_TERRA("gpt-6.1-terra", true, true),
 		GPT_6_LUNA("gpt-6-luna", true, true),
 		GPT_5_4("gpt-5.4", true, true),

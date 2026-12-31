@@ -24,11 +24,11 @@ class ModelSettingsTest
 	{
 		ModelSettings settings = new ModelSettings();
 		
-		assertEquals(ModelSettings.OpenAiModel.GPT_6_2_SOL,
+		assertEquals(ModelSettings.OpenAiModel.GPT_6_3_ASTRA,
 			settings.openAiModel.getSelected());
 		assertArrayEquals(
-			new String[]{"gpt-6.3-astra", "gpt-6.2-sol", "gpt-6.1-terra",
-				"gpt-6-luna", "gpt-5.4", "gpt-5.4-mini"},
+			new String[]{"gpt-6.3-astra", "gpt-6.1-terra", "gpt-6-luna",
+				"gpt-5.4", "gpt-5.4-mini"},
 			Arrays.stream(settings.openAiModel.getValues())
 				.map(Object::toString).toArray(String[]::new));
 		assertTrue(settings.openAiModel.getSelected().isChatModel());
