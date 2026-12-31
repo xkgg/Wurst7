@@ -15,6 +15,8 @@ import java.util.Arrays;
 
 import org.junit.jupiter.api.Test;
 
+import com.google.gson.JsonPrimitive;
+
 class ModelSettingsTest
 {
 	@Test
@@ -30,5 +32,28 @@ class ModelSettingsTest
 			Arrays.stream(settings.openAiModel.getValues())
 				.map(Object::toString).toArray(String[]::new));
 		assertTrue(settings.openAiModel.getSelected().isChatModel());
+	}
+	
+	@Test
+	void customEndpointKeepsChatAndModernModesDistinct()
+	{
+		ModelSettings settings = new ModelSettings();
+		OpenAiMessageCompleter completer = new OpenAiMessageCompleter(settings);
+		
+		var modernParams = completer.buildParams("hello", 1);
+		assertTrue(modernParams.has("messages"));
+		assertEquals("low", modernParams.get("reasoning_effort").getAsString());
+		assertTrue(modernParams.has("max_completion_tokens"));
+		assertTrue(!modernParams.has("temperature"));
+		
+		settings.customModel.fromJson(new JsonPrimitive("local-chat"));
+		var chatParams = completer.buildParams("hello", 1);
+		assertTrue(chatParams.has("messages"));
+		assertTrue(chatParams.has("max_tokens"));
+		assertTrue(!chatParams.has("max_completion_tokens"));
+		
+		settings.openaiChatEndpoint.fromJson(
+			new JsonPrimitive("http://localhost:8080/v1/chat/completions"));
+		assertTrue(settings.usesCustomEndpoint());
 	}
 }

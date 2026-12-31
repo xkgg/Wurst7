@@ -66,7 +66,9 @@ public final class AutoCompleteHack extends Hack
 		
 		// 检查OpenAI API密钥是否配置
 		if(completer instanceof OpenAiMessageCompleter
-			&& System.getenv("WURST_OPENAI_KEY") == null)
+			&& (System.getenv("WURST_OPENAI_KEY") == null
+				|| System.getenv("WURST_OPENAI_KEY").isBlank())
+			&& !modelSettings.usesCustomEndpoint())
 		{
 			ChatUtils.error("未找到API密钥。请配置WURST_OPENAI_KEY环境变量并重启客户端。");
 			setEnabled(false);

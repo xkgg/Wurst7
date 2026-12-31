@@ -21,6 +21,11 @@ import net.wurstclient.settings.TextFieldSetting;
 
 public final class ModelSettings
 {
+	public static final String DEFAULT_CHAT_ENDPOINT =
+		"https://api.openai.com/v1/chat/completions";
+	public static final String DEFAULT_LEGACY_ENDPOINT =
+		"https://api.openai.com/v1/completions";
+	
 	public final EnumSetting<OpenAiModel> openAiModel =
 		new EnumSetting<>("OpenAI模型", "用于OpenAI API调用的模型。",
 			OpenAiModel.values(), OpenAiModel.GPT_6_3_ASTRA);
@@ -135,26 +140,36 @@ public final class ModelSettings
 	
 	public final EnumSetting<CustomModelType> customModelType =
 		new EnumSetting<>("自定义模型类型",
-			"自定义模型应该使用聊天端点还是传统端点。\n\n" + "如果\"自定义模型\"留空，此设置将被忽略。",
+			"自定义模型应该使用聊天端点、现代聊天端点还是传统端点。\n\n"
+				+ "现代聊天适用于 GPT-6/GPT-5.4 等推理模型。\n\n" + "如果\"自定义模型\"留空，此设置将被忽略。",
 			CustomModelType.values(), CustomModelType.CHAT);
 	
 	public enum CustomModelType
 	{
-		CHAT("聊天", true),
-		LEGACY("传统", false);
+		CHAT("聊天", true, false),
+		MODERN_CHAT("现代聊天", true, true),
+		LEGACY("传统", false, false);
 		
 		private final String name;
 		private final boolean chat;
+		private final boolean modernParameters;
 		
-		private CustomModelType(String name, boolean chat)
+		private CustomModelType(String name, boolean chat,
+			boolean modernParameters)
 		{
 			this.name = name;
 			this.chat = chat;
+			this.modernParameters = modernParameters;
 		}
 		
 		public boolean isChat()
 		{
 			return chat;
+		}
+		
+		public boolean usesModernParameters()
+		{
+			return modernParameters;
 		}
 		
 		@Override
@@ -164,13 +179,13 @@ public final class ModelSettings
 		}
 	}
 	
-	public final TextFieldSetting openaiChatEndpoint =
-		new TextFieldSetting("OpenAI聊天端点", "OpenAI聊天完成API的端点。",
-			"https://api.openai.com/v1/chat/completions");
+	public final TextFieldSetting openaiChatEndpoint = new TextFieldSetting(
+		"OpenAI聊天端点", "OpenAI聊天完成API的完整端点地址，例如 /v1/chat/completions。",
+		DEFAULT_CHAT_ENDPOINT);
 	
-	public final TextFieldSetting openaiLegacyEndpoint =
-		new TextFieldSetting("OpenAI传统端点", "OpenAI传统完成API的端点。",
-			"https://api.openai.com/v1/completions");
+	public final TextFieldSetting openaiLegacyEndpoint = new TextFieldSetting(
+		"OpenAI传统端点", "OpenAI传统完成API的完整端点地址，例如 /v1/completions。",
+		DEFAULT_LEGACY_ENDPOINT);
 	
 	private final List<Setting> settings =
 		Collections.unmodifiableList(Arrays.asList(openAiModel, maxTokens,
@@ -181,5 +196,11 @@ public final class ModelSettings
 	public void forEach(Consumer<Setting> action)
 	{
 		settings.forEach(action);
+	}
+	
+	public boolean usesCustomEndpoint()
+	{
+		return !DEFAULT_CHAT_ENDPOINT.equals(openaiChatEndpoint.getValue())
+			|| !DEFAULT_LEGACY_ENDPOINT.equals(openaiLegacyEndpoint.getValue());
 	}
 }
