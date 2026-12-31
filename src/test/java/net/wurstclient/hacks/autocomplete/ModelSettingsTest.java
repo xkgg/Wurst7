@@ -24,7 +24,7 @@ class ModelSettingsTest
 	{
 		ModelSettings settings = new ModelSettings();
 		
-		assertEquals(ModelSettings.OpenAiModel.GPT_6_3_ASTRA,
+		assertEquals(ModelSettings.OpenAiModel.GPT_6_2_SOL,
 			settings.openAiModel.getSelected());
 		assertArrayEquals(
 			new String[]{"gpt-6.3-astra", "gpt-6.2-sol", "gpt-6.1-terra",
