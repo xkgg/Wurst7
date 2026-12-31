@@ -14,6 +14,7 @@ import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.net.URI;
 import java.net.URLConnection;
+import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 
@@ -68,7 +69,8 @@ public enum JsonUtils
 		URI uri = URI.create(url);
 		try(InputStream input = uri.toURL().openStream())
 		{
-			InputStreamReader reader = new InputStreamReader(input);
+			InputStreamReader reader =
+				new InputStreamReader(input, StandardCharsets.UTF_8);
 			BufferedReader bufferedReader = new BufferedReader(reader);
 			return JsonParser.parseReader(bufferedReader);
 			
@@ -101,7 +103,8 @@ public enum JsonUtils
 	{
 		try(InputStream input = connection.getInputStream())
 		{
-			InputStreamReader reader = new InputStreamReader(input);
+			InputStreamReader reader =
+				new InputStreamReader(input, StandardCharsets.UTF_8);
 			BufferedReader bufferedReader = new BufferedReader(reader);
 			return JsonParser.parseReader(bufferedReader);
 			

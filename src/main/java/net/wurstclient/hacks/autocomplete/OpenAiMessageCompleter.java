@@ -11,6 +11,7 @@ import java.io.IOException;
 import java.io.OutputStream;
 import java.net.HttpURLConnection;
 import java.net.URL;
+import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 
 import com.google.gson.JsonArray;
@@ -96,7 +97,8 @@ public final class OpenAiMessageCompleter extends MessageCompleter
 		// set up the API request
 		HttpURLConnection conn = (HttpURLConnection)url.openConnection();
 		conn.setRequestMethod("POST");
-		conn.setRequestProperty("Content-Type", "application/json");
+		conn.setRequestProperty("Content-Type",
+			"application/json; charset=UTF-8");
 		String apiKey = System.getenv("WURST_OPENAI_KEY");
 		if(apiKey != null && !apiKey.isBlank())
 			conn.setRequestProperty("Authorization", "Bearer " + apiKey);
@@ -105,7 +107,8 @@ public final class OpenAiMessageCompleter extends MessageCompleter
 		conn.setDoOutput(true);
 		try(OutputStream os = conn.getOutputStream())
 		{
-			os.write(JsonUtils.GSON.toJson(parameters).getBytes());
+			os.write(JsonUtils.GSON.toJson(parameters)
+				.getBytes(StandardCharsets.UTF_8));
 			os.flush();
 		}
 		
