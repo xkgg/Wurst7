@@ -23,30 +23,26 @@ public final class ModelSettings
 {
 	public final EnumSetting<OpenAiModel> openAiModel =
 		new EnumSetting<>("OpenAI模型", "用于OpenAI API调用的模型。",
-			OpenAiModel.values(), OpenAiModel.GPT_4O_2024_08_06);
+			OpenAiModel.values(), OpenAiModel.GPT_6_3_ASTRA);
 	
 	public enum OpenAiModel
 	{
-		GPT_4O_2024_08_06("gpt-4o-2024-08-06", true),
-		GPT_4O_2024_05_13("gpt-4o-2024-05-13", true),
-		GPT_4O_MINI_2024_07_18("gpt-4o-mini-2024-07-18", true),
-		GPT_4_TURBO_2024_04_09("gpt-4-turbo-2024-04-09", true),
-		GPT_4_0125_PREVIEW("gpt-4-0125-preview", true),
-		GPT_4_1106_PREVIEW("gpt-4-1106-preview", true),
-		GPT_4_0613("gpt-4-0613", true),
-		GPT_3_5_TURBO_0125("gpt-3.5-turbo-0125", true),
-		GPT_3_5_TURBO_1106("gpt-3.5-turbo-1106", true),
-		GPT_3_5_TURBO_INSTRUCT("gpt-3.5-turbo-instruct", false),
-		DAVINCI_002("davinci-002", false),
-		BABBAGE_002("babbage-002", false);
+		GPT_6_3_ASTRA("gpt-6.3-astra", true, true),
+		GPT_6_2_SOL("gpt-6.2-sol", true, true),
+		GPT_6_1_TERRA("gpt-6.1-terra", true, true),
+		GPT_6_LUNA("gpt-6-luna", true, true),
+		GPT_5_4("gpt-5.4", true, true),
+		GPT_5_4_MINI("gpt-5.4-mini", true, true);
 		
 		private final String name;
 		private final boolean chat;
+		private final boolean reasoningModel;
 		
-		private OpenAiModel(String name, boolean chat)
+		private OpenAiModel(String name, boolean chat, boolean reasoningModel)
 		{
 			this.name = name;
 			this.chat = chat;
+			this.reasoningModel = reasoningModel;
 		}
 		
 		@Override
@@ -59,12 +55,17 @@ public final class ModelSettings
 		{
 			return chat;
 		}
+		
+		public boolean isReasoningModel()
+		{
+			return reasoningModel;
+		}
 	}
 	
 	public final SliderSetting maxTokens = new SliderSetting(
 		"最大 tokens", "模型可以生成的最大token数量。\n\n" + "更高的值允许模型预测更长的聊天消息，"
-			+ " 但也会增加生成预测所需的时间。\n\n" + "默认值16适用于大多数用例。",
-		16, 1, 100, 1, ValueDisplay.INTEGER);
+			+ " 但也会增加生成预测所需的时间。\n\n" + "默认值128适用于当前推理模型。",
+		128, 16, 512, 1, ValueDisplay.INTEGER);
 	
 	public final SliderSetting temperature = new SliderSetting("温度",
 		"控制模型的创造力和随机性。更高的值会" + " 导致更具创造力且有时毫无意义的完成，" + " 而较低的值会导致更无聊的完成。", 1, 0,

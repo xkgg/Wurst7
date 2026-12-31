@@ -34,22 +34,30 @@ public final class OpenAiMessageCompleter extends MessageCompleter
 		JsonObject params = new JsonObject();
 		params.addProperty("stop",
 			modelSettings.stopSequence.getSelected().getSequence());
-		params.addProperty("max_tokens", modelSettings.maxTokens.getValueI());
-		params.addProperty("temperature", modelSettings.temperature.getValue());
-		params.addProperty("top_p", modelSettings.topP.getValue());
-		params.addProperty("presence_penalty",
-			modelSettings.presencePenalty.getValue());
-		params.addProperty("frequency_penalty",
-			modelSettings.frequencyPenalty.getValue());
+		if(usesModernParameters())
+		{
+			params.addProperty("reasoning_effort", "low");
+			params.addProperty("max_completion_tokens",
+				modelSettings.maxTokens.getValueI());
+		}else
+		{
+			params.addProperty("max_tokens",
+				modelSettings.maxTokens.getValueI());
+			params.addProperty("temperature",
+				modelSettings.temperature.getValue());
+			params.addProperty("top_p", modelSettings.topP.getValue());
+			params.addProperty("presence_penalty",
+				modelSettings.presencePenalty.getValue());
+			params.addProperty("frequency_penalty",
+				modelSettings.frequencyPenalty.getValue());
+		}
 		params.addProperty("n", maxSuggestions);
 		
 		// determine model name and type
-		boolean customModel = !modelSettings.customModel.getValue().isBlank();
+		boolean customModel = hasCustomModel();
 		String modelName = customModel ? modelSettings.customModel.getValue()
-			: "" + modelSettings.openAiModel.getSelected();
-		boolean chatModel =
-			customModel ? modelSettings.customModelType.getSelected().isChat()
-				: modelSettings.openAiModel.getSelected().isChatModel();
+			: modelSettings.openAiModel.getSelected().toString();
+		boolean chatModel = isChatModel();
 		
 		// add the model name
 		params.addProperty("model", modelName);
@@ -81,9 +89,9 @@ public final class OpenAiMessageCompleter extends MessageCompleter
 		throws IOException, JsonException
 	{
 		// get the API URL
-		URL url = modelSettings.openAiModel.getSelected().isChatModel()
-			? new URL(modelSettings.openaiChatEndpoint.getValue())
-			: new URL(modelSettings.openaiLegacyEndpoint.getValue());
+		URL url =
+			isChatModel() ? new URL(modelSettings.openaiChatEndpoint.getValue())
+				: new URL(modelSettings.openaiLegacyEndpoint.getValue());
 		
 		// set up the API request
 		HttpURLConnection conn = (HttpURLConnection)url.openConnection();
@@ -115,7 +123,7 @@ public final class OpenAiMessageCompleter extends MessageCompleter
 			response.getArray("choices").getAllObjects();
 		
 		// extract completions from choices
-		if(modelSettings.openAiModel.getSelected().isChatModel())
+		if(isChatModel())
 			for(WsonObject choice : choices)
 			{
 				WsonObject message = choice.getObject("message");
@@ -127,9 +135,27 @@ public final class OpenAiMessageCompleter extends MessageCompleter
 				completions.add(choice.getString("text"));
 			
 		// remove newlines
-		for(String completion : completions)
-			completion = completion.replace("\n", " ");
+		for(int i = 0; i < completions.size(); i++)
+			completions.set(i, completions.get(i).replace("\n", " "));
 		
-		return completions.toArray(new String[completions.size()]);
+		return completions.toArray(new String[0]);
+	}
+	
+	private boolean hasCustomModel()
+	{
+		return !modelSettings.customModel.getValue().isBlank();
+	}
+	
+	private boolean isChatModel()
+	{
+		return hasCustomModel()
+			? modelSettings.customModelType.getSelected().isChat()
+			: modelSettings.openAiModel.getSelected().isChatModel();
+	}
+	
+	private boolean usesModernParameters()
+	{
+		return !hasCustomModel()
+			&& modelSettings.openAiModel.getSelected().isReasoningModel();
 	}
 }
